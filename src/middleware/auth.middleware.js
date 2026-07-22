@@ -1,15 +1,34 @@
+import jwt from "jsonwebtoken"
 
+export const authenticateUser = (req, res, next)=> {
 
-const isLogged = false;
+    const authHeader = req.headers.authorization
 
-const auth = function(req, res, next){
-  if(isLogged === false){
-    res.send("please register first then log in");
+    if(!authHeader){
+      return res.status(401).json({
+       message : "Authorization header is missing"
+      })
+    }
+
+  if(!authHeader.startsWith("Bearer ")){
+    return res.status(401).json({
+       message: "Invalid authorization format"
+    })
   }
-  else{
-     next();
-  }
- 
-}
 
-export default auth;
+    const token = authHeader.split(" ")[1];
+    try {
+      const decoded = jwt.verify(token, process.env.JWT_SECRET)
+      req.user = decoded;
+
+    next();
+    }
+    catch(err) {
+      console.log(err);
+     return res.status(401).json({
+      message: "Invalid or expired token"
+     })
+    }
+    
+    }
+
