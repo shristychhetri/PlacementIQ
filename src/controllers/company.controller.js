@@ -1,5 +1,7 @@
 import connection from "../config/db.js";
 
+
+//creating company
 export const createCompany = async(req, res) => {
   const{company_name , job_role,job_location, work_mode, eligibility_criteria,
         job_description, last_date_to_apply, } = req.body;
@@ -38,7 +40,37 @@ connection.query(
           })
         }
 )
+}
 
+
+//get all  companies
+export const getCompanies = async(req, res)=> {
+ const getCompaniesQuery =  `SELECT
+        id,
+        company_name,
+        job_role,
+        package,
+        job_location,
+        work_mode,
+        last_date_to_apply
+    FROM companies;
+    `;
+ connection.query(
+  getCompaniesQuery,
+  (err, results)=>{
+    if(err){
+      console.error(err);
+      return res.status(500).json({
+        message : "Internal database error"
+      })
+    }
+
+    return res.status(200).json({
+      message: "Companies fetched successfully",
+      companies : results
+    })
+  }
+ )
 
 
 
@@ -46,3 +78,8 @@ connection.query(
 
 
 }
+
+
+
+
+
