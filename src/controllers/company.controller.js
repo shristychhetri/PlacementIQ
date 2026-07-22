@@ -71,14 +71,50 @@ export const getCompanies = async(req, res)=> {
     })
   }
  )
-
-
-
-
-
-
 }
 
+
+//get companies by id
+export const getCompanyById = async(req, res) => {
+  const{id} = req.params;
+
+  const getCompanyByIdQuery = `SELECT
+    id,
+    company_name,
+    job_role,
+    package,
+    job_description,
+    eligibility_criteria,
+    job_location,
+    work_mode,
+    last_date_to_apply
+FROM companies
+WHERE id = ?; `
+
+connection.query(
+  getCompanyByIdQuery,
+  [id],
+  (err, result)=>{
+    if(err){
+      console.error(err);
+
+      return res.status(500).json({
+          message: "Internal Server Error"
+      })
+    }
+    if(result.length === 0){
+      return res.status(404).json({
+        message: "Company not found"
+      })
+    }
+
+    return res.status(200).json({
+      message : "Company fetched successfully",
+      company : result[0]
+    });
+  }
+)
+}
 
 
 
