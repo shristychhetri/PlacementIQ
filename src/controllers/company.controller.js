@@ -2,7 +2,7 @@ import connection from "../config/db.js";
 
 
 //creating company
-export const createCompany = async(req, res) => {
+export const createCompany = async (req, res) => {
   const{company_name , job_role,job_location, work_mode, eligibility_criteria,
         job_description, last_date_to_apply, } = req.body;
  const { package: salary_package} = req.body;
@@ -44,7 +44,7 @@ connection.query(
 
 
 //get all  companies
-export const getCompanies = async(req, res)=> {
+export const getCompanies = async (req, res)=> {
  const getCompaniesQuery =  `SELECT
         id,
         company_name,
@@ -75,7 +75,7 @@ export const getCompanies = async(req, res)=> {
 
 
 //get companies by id
-export const getCompanyById = async(req, res) => {
+export const getCompanyById = async (req, res) => {
   const{id} = req.params;
 
   const getCompanyByIdQuery = `SELECT
@@ -117,8 +117,8 @@ connection.query(
 }
 
 
-//updating the columns of company
-export const updateCompany = async(req, res) => {
+//// Update an existing company by its ID
+export const updateCompany = async (req, res) => {
   const {id} = req.params;
   const { company_name,
     job_role,
@@ -162,11 +162,34 @@ export const updateCompany = async(req, res) => {
         })
       }
     )
-
-   
-   
-  
 }
 
 
 
+//deleting the company by it's id
+export const deleteCompany = async (req, res) => {
+  const {id} = req.params
+
+  const deleteCompanyByIdQuery = `DELETE FROM companies WHERE id = ?;`
+
+  connection.query(
+    deleteCompanyByIdQuery,
+    [id],
+    (err, result) => {
+      if(err){
+        console.error(err);
+        return res.status(500).json({
+          message : "Internal server error"
+        })
+      }
+      if(result.affectedRows === 0){
+        return res.status(404).json({
+          message: "Company not found"
+        })
+      }
+      return res.status(200).json({
+        message : "Company deleted successfully"
+      })
+    }
+  )
+}
