@@ -117,5 +117,56 @@ connection.query(
 }
 
 
+//updating the columns of company
+export const updateCompany = async(req, res) => {
+  const {id} = req.params;
+  const { company_name,
+    job_role,
+    package : salaryPackage,
+    job_description,
+    eligibility_criteria,
+     job_location,   
+    work_mode,
+    last_date_to_apply} = req.body
+
+    
+  //updating the sql query
+  const updateCompanyQuery = `UPDATE companies 
+  SET company_name = ?,
+   job_role = ? ,
+   package = ?,
+    job_description = ?,
+    eligibility_criteria = ?,
+     job_location = ?,   
+    work_mode = ?,
+    last_date_to_apply = ?
+    WHERE id = ?;`
+
+    connection.query(
+      updateCompanyQuery,
+      [company_name, job_role, salaryPackage, job_description, eligibility_criteria, job_location, work_mode, last_date_to_apply, id],
+      (err, result)=>{
+        if(err){
+          console.error(err);
+          return res.status(500).json({
+            message : "Internal Server Error"
+          })
+        }
+        if(result.affectedRows === 0){
+          return res.status(404).json({
+            message : "Company not found"
+          })
+        }
+        return res.status(200).json({
+          message : "Company updated successfully"
+        })
+      }
+    )
+
+   
+   
+  
+}
+
 
 
