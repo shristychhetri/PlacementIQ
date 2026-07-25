@@ -1,19 +1,13 @@
 import "dotenv/config";
-import mysql from "mysql2";
+import mysql from "mysql2/promise";
 
-const connection = mysql.createConnection({
+const connection = await mysql.createConnection({
   host: process.env.DB_HOST,
   user: process.env.DB_USER,
   password : process.env.DB_PASSWORD,
   database : process.env.DB_NAME
 });
 
-connection.connect((err) =>{
-    if(err){
-      console.log(err);
-      return;
-    }
-    console.log("Database connected successfully")
-});
+console.log("Database connected successfully");
 
 export default connection;

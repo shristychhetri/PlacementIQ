@@ -17,29 +17,24 @@ if(!company_name || !job_role || !salary_package || !job_location || !work_mode 
           message : "All the fields are required"
          })
         }
-
 const insertCompanies = `insert into companies(company_name , job_role, package , job_location, work_mode, eligibility_criteria
         ,job_description, last_date_to_apply, posted_by)values(?, ? ,?, ?, ? ,?, ? ,?,?)`
 
-
-
-
-connection.query(
-  insertCompanies,
-  [company_name , job_role, salary_package, job_location, work_mode, eligibility_criteria
-        ,job_description, last_date_to_apply, posted_by],
-        (err, result)=>{
-          if(err){
-            console.log(err);
+try {
+  await connection.execute(
+    insertCompanies,
+    [company_name , job_role, salary_package, job_location, work_mode, eligibility_criteria
+        ,job_description, last_date_to_apply, posted_by]
+  );
+ return res.status(201).json({
+            message:"Company created successfully"
+          })
+} catch (error) {
+    console.log(error);
             return res.status(500).json({
               message: "Internal server error"
             })
-          }
-          return res.status(201).json({
-            message:"Company created successfully"
-          })
-        }
-)
+}
 }
 
 
@@ -55,23 +50,24 @@ export const getCompanies = async (req, res)=> {
         last_date_to_apply
     FROM companies;
     `;
- connection.query(
-  getCompaniesQuery,
-  (err, results)=>{
-    if(err){
+  try {
+    const[companies] = await connection.execute(
+      getCompaniesQuery,
+    );
+     return res.status(200).json({
+      message: "Companies fetched successfully",
+      companies
+    })
+  } catch (err) {
       console.error(err);
       return res.status(500).json({
         message : "Internal database error"
-      })
-    }
-
-    return res.status(200).json({
-      message: "Companies fetched successfully",
-      companies : results
-    })
+      });
   }
- )
-}
+ 
+
+   
+  }
 
 
 //get companies by id
@@ -91,29 +87,27 @@ export const getCompanyById = async (req, res) => {
 FROM companies
 WHERE id = ?; `
 
-connection.query(
-  getCompanyByIdQuery,
-  [id],
-  (err, result)=>{
-    if(err){
-      console.error(err);
-
-      return res.status(500).json({
-          message: "Internal Server Error"
-      })
-    }
-    if(result.length === 0){
+try {
+  const [result] = await connection.execute(
+    getCompanyByIdQuery,
+    [id]
+  );
+   if(result.length === 0){
       return res.status(404).json({
         message: "Company not found"
       })
     }
-
-    return res.status(200).json({
+  return res.status(200).json({
       message : "Company fetched successfully",
       company : result[0]
     });
-  }
-)
+} catch (err) {
+  console.error(err);
+
+      return res.status(500).json({
+          message: "Internal Server Error"
+      })
+}
 }
 
 
@@ -129,7 +123,20 @@ export const updateCompany = async (req, res) => {
     work_mode,
     last_date_to_apply} = req.body
 
-    
+    if (
+    !company_name ||
+    !job_role ||
+    !salaryPackage ||
+    !job_description ||
+    !eligibility_criteria ||
+    !job_location ||
+    !work_mode ||
+    !last_date_to_apply
+) {
+    return res.status(400).json({
+        message: "All the fields are required"
+    });
+}
   //updating the sql query
   const updateCompanyQuery = `UPDATE companies 
   SET company_name = ?,
@@ -141,18 +148,13 @@ export const updateCompany = async (req, res) => {
     work_mode = ?,
     last_date_to_apply = ?
     WHERE id = ?;`
-
-    connection.query(
-      updateCompanyQuery,
+      
+    try {
+      const [result] = await connection.execute(
+  updateCompanyQuery,
       [company_name, job_role, salaryPackage, job_description, eligibility_criteria, job_location, work_mode, last_date_to_apply, id],
-      (err, result)=>{
-        if(err){
-          console.error(err);
-          return res.status(500).json({
-            message : "Internal Server Error"
-          })
-        }
-        if(result.affectedRows === 0){
+);
+  if(result.affectedRows === 0){
           return res.status(404).json({
             message : "Company not found"
           })
@@ -160,10 +162,16 @@ export const updateCompany = async (req, res) => {
         return res.status(200).json({
           message : "Company updated successfully"
         })
-      }
-    )
-}
+    } catch (err) {
+      console.error(err);
+          return res.status(500).json({
+            message : "Internal Server Error"
+          })
+    }
 
+    
+          
+        }
 
 
 //deleting the company by it's id
@@ -172,24 +180,23 @@ export const deleteCompany = async (req, res) => {
 
   const deleteCompanyByIdQuery = `DELETE FROM companies WHERE id = ?;`
 
-  connection.query(
-    deleteCompanyByIdQuery,
+  try {
+    const [result] = await connection.execute(
+   deleteCompanyByIdQuery,
     [id],
-    (err, result) => {
-      if(err){
-        console.error(err);
-        return res.status(500).json({
-          message : "Internal server error"
-        })
-      }
-      if(result.affectedRows === 0){
+    );
+    if(result.affectedRows === 0){
         return res.status(404).json({
           message: "Company not found"
         })
       }
-      return res.status(200).json({
+       return res.status(200).json({
         message : "Company deleted successfully"
       })
-    }
-  )
+  } catch (err) {
+    console.error(err);
+        return res.status(500).json({
+          message : "Internal server error"
+        })
+  }
 }
