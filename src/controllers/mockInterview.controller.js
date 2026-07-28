@@ -85,3 +85,33 @@ return res.status(201).json({
 
 
 }
+
+
+//get all mockintervieews(coordinator)
+
+export const getAllMockInterviews = async (req, res) => {
+  const getAllMockInterviewsQuery = `SELECT
+  users.name  AS student_name,
+  companies.company_name,
+  mock_interviews.interview_date,
+mock_interviews.interview_time
+FROM mock_interviews
+JOIN users
+   ON mock_interviews.student_id = users.id
+   JOIN companies
+   ON mock_interviews.company_id = companies.id
+  `
+  try {
+    const [mockInterviews] = await connection.query(
+      getAllMockInterviewsQuery
+    );
+    return res.status(200).json(mockInterviews);
+  } catch (err) {
+
+    console.error(err);
+    return res.status(500).json({
+      message : "Internal server error"
+    });
+    
+  }
+}
