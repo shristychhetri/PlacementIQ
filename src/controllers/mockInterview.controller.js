@@ -115,3 +115,31 @@ JOIN users
     
   }
 }
+
+//get my mock interviews (student)
+
+export const getMyMockInterviews = async (req, res) => {
+   const studentId = req.user.id;
+   const getMyMockInterviewsQUery = `SELECT 
+   companies.company_name,
+     mock_interviews.interview_date,
+mock_interviews.interview_time
+FROM mock_interviews
+   JOIN companies
+   ON mock_interviews.company_id = companies.id
+   WHERE mock_interviews.student_id = ?
+   `
+  try {
+    const [myInterviews] = await connection.execute(
+      getMyMockInterviewsQUery,
+      [studentId]
+    );
+    return res.status(200).json(myInterviews);
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({
+      message : "Internal server error"
+    })
+    
+  }
+}
