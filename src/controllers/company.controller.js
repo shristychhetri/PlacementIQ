@@ -7,6 +7,9 @@ export const createCompany = async (req, res) => {
         job_description, last_date_to_apply, } = req.body;
  const { package: salary_package} = req.body;
  
+ //Here, you're extracting the package property from req.body and storing its value in a variable called salary_package.
+
+ //Because package is a reserved keyword in JavaScript's strict mode, so using it as a variable name can cause problems.
 
 
   const posted_by = req.user.id;

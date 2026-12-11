@@ -1,6 +1,18 @@
 import connection from "../config/db.js";
 
+
+/*COALESCE ensures that if the sum is NULL, the result becomes 0.
+COALESCE is an SQL function that returns the first non-NULL value from the given expressions.
+
+Simply: It replaces NULL with a default value.
+
+Example:
+
+COALESCE(NULL, 0)  -- Returns 0
+COALESCE(5, 0)     -- Returns 5*/
+
 // student dashboard
+
 export const studentDashboard = async (req, res) => {
   const {id : student_id} = req.user;
  
@@ -9,6 +21,8 @@ export const studentDashboard = async (req, res) => {
     (SELECT COUNT(*) FROM companies) AS totalCompanies,
 
     COUNT(*) AS appliedCompanies,
+
+    
 
     COALESCE(
         SUM(CASE
