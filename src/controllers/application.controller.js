@@ -137,22 +137,18 @@ if(companies.length === 0){
 }
 
         const getApplicantsByCompanyQuery= `SELECT
-         applications.id,
-         users.name,
-        users.email,
-         companies.company_name,
-       companies.job_role,
-         applications.application_status,
-    applications.applied_on
-         FROM applications
-
-             INNER JOIN users
-       ON applications.student_id = users.id
-
-         INNER JOIN companies
-       ON applications.company_id = companies.id
-
-     WHERE applications.company_id = ?;`
+  applications.id,
+  applications.student_id,
+  users.name,
+  users.email,
+  companies.company_name,
+  companies.job_role,
+  applications.application_status,
+  applications.applied_on
+FROM applications
+INNER JOIN users ON applications.student_id = users.id
+INNER JOIN companies ON applications.company_id = companies.id
+WHERE applications.company_id = ?;`
 
      const [applicants] = await connection.execute(
       getApplicantsByCompanyQuery,

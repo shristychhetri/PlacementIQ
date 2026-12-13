@@ -11,10 +11,19 @@ function CompanyDetails() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  const [applying, setApplying] = useState(false);
+  const [applicationMessage, setApplicationMessage] = useState("");
+  const [applicationError, setApplicationError] = useState("");
+
+  // Fetch company details
   const fetchCompanyDetails = async () => {
     try {
+      setLoading(true);
+
       const response = await API.get(`/companies/${id}`);
+
       setCompany(response.data.company);
+      setError("");
     } catch (error) {
       console.error(error.response?.data || error.message);
       setError("Unable to fetch company details.");
@@ -26,6 +35,31 @@ function CompanyDetails() {
   useEffect(() => {
     fetchCompanyDetails();
   }, [id]);
+
+  // Apply for the company
+  const handleApply = async () => {
+    try {
+      setApplying(true);
+      setApplicationMessage("");
+      setApplicationError("");
+
+      const response = await API.post("/applications", {
+        company_id: Number(id),
+      });
+
+      setApplicationMessage(
+        response.data.message || "Application submitted successfully!"
+      );
+    } catch (error) {
+      console.error(error.response?.data || error.message);
+
+      setApplicationError(
+        error.response?.data?.message || "Unable to submit application."
+      );
+    } finally {
+      setApplying(false);
+    }
+  };
 
   if (loading) {
     return <p>Loading company details...</p>;
@@ -41,25 +75,37 @@ function CompanyDetails() {
 
   return (
     <div className="company-details-page">
-
       <button onClick={() => navigate("/student")}>
-  <span>←</span> Back to Dashboard
-</button>
-      <div className="company-details-card">
+        <span>←</span> Back to Dashboard
+      </button>
 
+      <div className="company-details-card">
         <h1>{company.company_name}</h1>
 
         <h3>{company.job_role}</h3>
 
         <div className="company-info">
-          <p><strong>Package:</strong> {company.package}</p>
-          <p><strong>Location:</strong> {company.job_location}</p>
-          <p><strong>Work Mode:</strong> {company.work_mode}</p>
+          <p>
+            <strong>Package:</strong> {company.package}
+          </p>
+
+          <p>
+            <strong>Location:</strong> {company.job_location}
+          </p>
+
+          <p>
+            <strong>Work Mode:</strong> {company.work_mode}
+          </p>
+
           <p>
             <strong>Last Date to Apply:</strong>{" "}
             {new Date(company.last_date_to_apply).toLocaleDateString(
               "en-IN",
-              { day: "2-digit", month: "short", year: "numeric" }
+              {
+                day: "2-digit",
+                month: "short",
+                year: "numeric",
+              }
             )}
           </p>
         </div>
@@ -74,6 +120,27 @@ function CompanyDetails() {
           <p>{company.eligibility_criteria}</p>
         </div>
 
+        <div className="apply-section">
+          <button
+            onClick={handleApply}
+            disabled={applying}
+            className="apply-now-btn"
+          >
+            {applying ? "Submitting..." : "Apply Now"}
+          </button>
+
+          {applicationMessage && (
+            <p className="application-success">
+              {applicationMessage}
+            </p>
+          )}
+
+          {applicationError && (
+            <p className="application-error">
+              {applicationError}
+            </p>
+          )}
+        </div>
       </div>
     </div>
   );
