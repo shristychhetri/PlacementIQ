@@ -6,6 +6,7 @@ import applicationRouter from './routes/application.routes.js';
 import { dashboardRouter } from './routes/dashboard.routes.js';
 import { mockInterviewRouter } from './routes/mockInterview.routes.js';
 import { getProfileRouter } from './routes/user.routes.js';
+import resumeRoutes from "./routes/resume.routes.js";
 
 const app = express();
 app.use(cors({
@@ -21,4 +22,5 @@ app.use("/applications", applicationRouter);
 app.use("/dashboard", dashboardRouter);
 app.use("/mock-interviews", mockInterviewRouter);
 app.use("/profile", getProfileRouter);
+app.use("/api/resume", resumeRoutes);
 export default app;

@@ -71,6 +71,10 @@ function StudentDashboard() {
           <button onClick={() => navigate("/profile")}>
             My Profile
           </button>
+
+                  <button onClick={() => navigate("/resume-analyzer")}>
+          AI Resume Analyzer
+        </button>
         </nav>
       </aside>
 

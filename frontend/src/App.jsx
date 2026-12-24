@@ -10,6 +10,9 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import CompanyApplicants from "./pages/CompanyApplicants";
 import MockInterviews from "./pages/MockInterviews";
 import Profile from "./pages/Profile";
+import ResumeAnalyzer from "./pages/ResumeAnalyzer";
+import ResumeHistory from "./pages/ResumeHistory";
+import ResumeAnalysisDetails from "./pages/ResumeAnalysisDetails";
 
 function App() {
   return (
@@ -77,6 +80,30 @@ function App() {
   element={
     <ProtectedRoute allowedRole="student">
       <Profile />
+    </ProtectedRoute>
+  }
+/>
+<Route
+  path="/resume-analyzer"
+  element={
+    <ProtectedRoute allowedRole="student">
+      <ResumeAnalyzer />
+    </ProtectedRoute>
+  }
+/>
+<Route
+  path="/resume-history"
+  element={
+    <ProtectedRoute allowedRole="student">
+      <ResumeHistory />
+    </ProtectedRoute>
+  }
+/>
+<Route
+  path="/resume-history/:id"
+  element={
+    <ProtectedRoute allowedRole="student">
+      <ResumeAnalysisDetails />
     </ProtectedRoute>
   }
 />
